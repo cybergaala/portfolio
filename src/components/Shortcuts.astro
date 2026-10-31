@@ -107,6 +107,10 @@ const help: [string, [string, string][]][] = [
     border-radius: 8px;
     outline: none; /* the help has nothing to focus, so it focuses itself; its border already frames it */
   }
+  /* the page behind a modal doesn't scroll */
+  :global(html:has(.goto[open])) {
+    overflow: hidden;
+  }
   /* a flat dim, no blur: old screens didn't frost */
   .goto::backdrop {
     background: rgba(0, 0, 0, 0.55);
