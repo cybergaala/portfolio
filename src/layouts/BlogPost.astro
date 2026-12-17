@@ -668,7 +668,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
 <script>
   import { onPageLoad } from '../utils/page';
-  import { zoomOpen } from '../utils/zoom';
+  import { zoomClose, zoomOpen } from '../utils/zoom';
   import { scramble } from '../utils/scramble';
 
   function initScanIn() {
@@ -755,6 +755,12 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     const caption = dialog.querySelector<HTMLElement>('.viewer-alt')!;
     dialog.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => (b.hidden = imgs.length < 2));
     let i = 0;
+    let opened = imgs[0];
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
+    const close = () => zoomClose(dialog, visible(imgs[i]) ? imgs[i] : opened);
     // a new src keeps painting the old picture until it loads, so hide it until then; with opacity, since a
     // visibility-hidden image would drop the focus that carries the arrow keys
     view.onload = view.onerror = () => (view.style.opacity = '');
@@ -775,6 +781,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
     imgs.forEach((img, n) =>
       img.addEventListener('click', () => {
+        opened = img;
         show(n);
         zoomOpen(dialog, img);
       }),
@@ -782,7 +789,11 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     dialog.addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
       if (el.dataset.step) show(i + Number(el.dataset.step));
-      else if (el !== view) dialog.close();
+      else if (el !== view) close();
+    });
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
     });
     // arrows, a/d like a game, h/l like vim
     const steps: Record<string, number> = { ArrowLeft: -1, a: -1, h: -1, ArrowRight: 1, d: 1, l: 1 };
@@ -790,11 +801,34 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
       const step = steps[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (step && !e.metaKey && !e.ctrlKey && !e.altKey) show(i + step);
     });
-    let touchX = 0;
-    dialog.addEventListener('touchstart', (e) => (touchX = e.touches[0].clientX), { passive: true });
+    let touch: { x: number; y: number } | null = null;
+    const zoomed = () => (visualViewport?.scale ?? 1) > 1.01;
+    dialog.addEventListener(
+      'touchstart',
+      (e) => {
+        // pinch-zoom (multi-touch) and panning while zoomed in are not swipes; clear until all fingers lift
+        if (e.touches.length > 1 || zoomed()) touch = null;
+        else touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      },
+      { passive: true },
+    );
+    dialog.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length > 1 || zoomed()) touch = null;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener('touchcancel', () => (touch = null), { passive: true });
     dialog.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 50) show(i - Math.sign(dx));
+      if (!touch || e.touches.length > 0 || zoomed()) {
+        touch = null;
+        return;
+      }
+      const dx = e.changedTouches[0].clientX - touch.x;
+      const dy = e.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(i - Math.sign(dx));
     });
   }
 
