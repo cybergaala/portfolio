@@ -6,19 +6,27 @@ import { site } from '../../data/site';
 // ASCII take of the photo, generated with scripts/ascii-art.py; the canvases below paint it in color
 import art from '../../data/hero-art.ascii.json';
 
-// fastfetch color blocks laid out like a terminal's 8 normal + 8 bright colors, drawn from the theme tokens
-// so they follow light/dark; the bright row is each color mixed with white
+const host = { user: 'edgar', machine: 'localhost' };
+const rule = '-'.repeat(`${host.user}@${host.machine}`.length);
+
+// ANSI 8-color palette in standard terminal order (black, red, green, yellow, blue, magenta, cyan, white)
+// derived from the theme tokens so both light and dark modes stay in sync
 const palette = [
-  'var(--syn-com)',
-  'var(--syn-str)',
+  'var(--ansi-0)',
+  'var(--accent)',
   'var(--ok)',
-  'var(--syn-num)',
+  'var(--warn)',
   'var(--syn-type)',
   'var(--syn-kw)',
-  'var(--accent)',
-  'var(--fg)',
+  'color-mix(in oklab, var(--syn-type) 60%, var(--ok))',
+  'var(--ansi-7)',
 ];
-const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, white)`)];
+const paletteRows = [
+  palette,
+  palette.map((c, i) =>
+    i === 0 ? 'var(--ansi-0b)' : i === 7 ? 'var(--ansi-7b)' : `color-mix(in oklab, ${c} 72%, white)`,
+  ),
+];
 ---
 
 <section id="hero" class="hero">
@@ -43,26 +51,36 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
           </div>
           <div class="ff-info">
             <p class="ff-title">
-              <span class="key">user</span>@<span class="key">localhost</span>
+              <span class="key">{host.user}</span>
+              <span class="ff-at">@</span>
+              <span class="key">{host.machine}</span>
             </p>
             <p class="ff-rule" aria-hidden="true">
-              ------------------
+              {rule}
             </p>
-            {fastfetch.map(([k, v]) => (
-              <p>
-                <span class="key">{k}</span>: {v}
-              </p>
-            ))}
-            <p>
-              <span class="key">Status</span>: <span class="dot" aria-hidden="true"></span> open to new projects
-            </p>
-            {paletteRows.map((row) => (
-              <p class="ff-colors" aria-hidden="true">
-                {row.map((c) => (
-                  <span style={`background:${c}`}></span>
-                ))}
-              </p>
-            ))}
+            <dl class="ff-list">
+              {fastfetch.map(([k, v]) => (
+                <div class="ff-row">
+                  <dt class="key">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+              <div class="ff-row">
+                <dt class="key">Status</dt>
+                <dd>
+                  <span class="ff-ok">available</span> (open to new projects)
+                </dd>
+              </div>
+            </dl>
+            <div class="ff-palette" aria-hidden="true">
+              {paletteRows.map((row) => (
+                <p class="ff-colors">
+                  {row.map((c) => (
+                    <span style={`background:${c}`}>&nbsp;&nbsp;&nbsp;</span>
+                  ))}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
         <p class="term-cmd">
@@ -101,16 +119,6 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
     white-space: nowrap;
   }
 
-  .dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
-    vertical-align: middle;
-  }
-
   /* fastfetch */
   /* no window chrome: the output sits on the page, right under the header prompt */
   .term-body {
@@ -133,32 +141,73 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
 
   .ff {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 2rem;
     margin-top: 1rem;
     align-items: center;
   }
   .ff-info {
     position: relative;
+    min-width: 0;
+    line-height: 1.45;
     background: color-mix(in srgb, var(--body-bg) 90%, transparent);
     box-shadow: 0 0 28px 18px color-mix(in srgb, var(--body-bg) 90%, transparent);
     border-radius: 6px;
   }
   .ff-title {
+    display: inline-flex;
+    align-items: baseline;
     font-weight: 600;
   }
+  .ff-at {
+    color: var(--fg);
+    font-weight: 400;
+  }
   .ff-rule {
-    color: var(--fg-faint);
+    color: var(--fg);
+  }
+  .ff-list {
+    margin: 0;
+  }
+  .ff-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2ch;
+    align-items: baseline;
+  }
+  .ff-row dt {
+    white-space: nowrap;
+  }
+  .ff-row dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--fg);
+  }
+  .ff-ok {
+    color: var(--ok);
+  }
+  .ff-palette {
+    --ansi-0: var(--fg);
+    --ansi-0b: color-mix(in oklab, var(--fg) 88%, var(--body-bg));
+    --ansi-7: color-mix(in oklab, var(--fg) 16%, var(--body-bg));
+    --ansi-7b: color-mix(in oklab, var(--fg) 7%, var(--body-bg));
+    margin-top: 1.1em;
+    user-select: none;
+  }
+  :global(html.dark) .ff-palette {
+    --ansi-0: color-mix(in oklab, var(--fg) 16%, var(--body-bg));
+    --ansi-0b: color-mix(in oklab, var(--fg) 32%, var(--body-bg));
+    --ansi-7: color-mix(in oklab, var(--fg) 78%, var(--body-bg));
+    --ansi-7b: var(--fg);
   }
   .ff-colors {
     display: flex;
-  }
-  .ff-colors:not(.ff-colors + .ff-colors) {
-    margin-top: 0.75rem !important;
+    line-height: 1.45;
   }
   .ff-colors span {
-    width: 1.4rem;
-    height: 0.9rem;
+    display: inline-block;
+    width: 3ch;
+    height: 1.45em;
   }
 
   /* 128 columns of art: shrink the glyphs so it always fits the viewport */
