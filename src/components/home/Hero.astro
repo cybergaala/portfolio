@@ -115,15 +115,20 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
   /* no window chrome: the output sits on the page, right under the header prompt */
   .term-body {
     padding: 0;
-    font-size: 0.8rem;
-    line-height: 1.7;
+    font-size: 0.85rem;
+    line-height: 1.75;
     color: var(--fg);
   }
   .term-body p {
     margin: 0;
   }
   .term-cmd {
+    width: fit-content;
+    max-width: 100%;
     color: var(--fg-muted);
+    background: color-mix(in srgb, var(--body-bg) 88%, transparent);
+    box-shadow: 0 0 18px 10px color-mix(in srgb, var(--body-bg) 88%, transparent);
+    border-radius: 4px;
   }
 
   .ff {
@@ -132,6 +137,12 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
     gap: 2rem;
     margin-top: 1rem;
     align-items: center;
+  }
+  .ff-info {
+    position: relative;
+    background: color-mix(in srgb, var(--body-bg) 90%, transparent);
+    box-shadow: 0 0 28px 18px color-mix(in srgb, var(--body-bg) 90%, transparent);
+    border-radius: 6px;
   }
   .ff-title {
     font-weight: 600;
@@ -188,7 +199,12 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
   .ff-links {
     display: flex;
     flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
     gap: 0.4rem 2rem;
+    background: color-mix(in srgb, var(--body-bg) 88%, transparent);
+    box-shadow: 0 0 18px 10px color-mix(in srgb, var(--body-bg) 88%, transparent);
+    border-radius: 4px;
   }
   .ff-links a {
     color: var(--syn-type);
@@ -258,7 +274,8 @@ const paletteRows = [palette, palette.map((c) => `color-mix(in oklab, ${c} 65%, 
       ch = height / rows.length;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.font = `${ch}px ${getComputedStyle(art).fontFamily}`;
+    const weight = canvas.dataset.take === 'light' ? '500 ' : '';
+    ctx.font = `${weight}${ch}px ${getComputedStyle(art).fontFamily}`;
     ctx.textBaseline = 'middle';
     rows.forEach((row, y) => {
       let x = 0;
