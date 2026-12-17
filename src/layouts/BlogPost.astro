@@ -79,12 +79,6 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   <article class="post-article">
     <div class="page-container">
       <header class="post-header reveal">
-        <p class="cmd">
-          <a href={blogUrl(lang)} class="path">
-            ~/blog
-          </a>{' '}
-          $ cat {slug}.md
-        </p>
         <div class:list={['post-cover', { 'post-banner': banner }]}>
           {banner && (
             <Image
@@ -97,6 +91,12 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
             />
           )}
           <div class="post-cover-text">
+            <p class="cmd">
+              <a href={blogUrl(lang)} class="path">
+                ~/blog
+              </a>{' '}
+              $ cat {slug}.md
+            </p>
             <p class="section-label">
               <time datetime={pubDate.toISOString()}>{formatted}</time>
               <span class="reading-time-sep">·</span>
@@ -156,7 +156,12 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 <style>
   /* colors come from the theme tokens in global.css, so dark mode needs no overrides */
   .post-article {
-    padding: 8rem 0;
+    padding: 5.5rem 0 8rem;
+  }
+
+  /* with a banner, start right under the 56px fixed header with no empty strip above the photo */
+  .post-article:has(.post-banner) {
+    padding-top: 3.5rem;
   }
 
   /* ~/blog in the prompt is the way back to the list */
@@ -180,7 +185,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
   .section-label {
     margin: 0 0 1rem;
-    font: 0.78rem/1.4 var(--font-mono);
+    font: 0.85rem/1.4 var(--font-mono);
     color: var(--syn-type);
   }
 
@@ -204,10 +209,10 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   .post-desc {
     position: relative;
     margin: 0 0 1rem;
-    padding: 0.85rem 1.1rem;
+    padding: 0.9rem 1.15rem;
     font-size: 1.05rem;
-    line-height: 1.6;
-    color: var(--fg-muted);
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--fg) 86%, var(--body-bg));
     /* a touch of the text color: slightly darker on the light theme, slightly lighter on the dark one */
     background: color-mix(in srgb, var(--body-bg), var(--fg) 5%);
     border: 1px solid var(--border);
@@ -236,7 +241,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     color: var(--accent);
   }
   .lang-switcher a {
-    color: var(--fg-faint);
+    color: var(--fg-muted);
     text-decoration: none;
   }
   .lang-switcher a:hover {
@@ -249,12 +254,13 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     align-items: center;
     gap: 0.75rem;
     margin: 1.5rem 0 0;
-    padding: 0.75rem 1rem;
+    padding: 0.8rem 1.05rem;
     border: 1px solid var(--warn);
     border-radius: 8px;
     background: var(--warn-soft);
-    color: var(--fg-muted);
-    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--fg) 88%, var(--body-bg));
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
   .post-warning-icon {
     flex: none;
@@ -269,7 +275,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     font-size: 0.75rem;
   }
 
-  /* Banner: the cover, with the date and title over it, so it can't pass for one more post photo */
+  /* Banner: the cover, with the prompt, date and title over it, so it can't pass for one more post photo */
   /* full bleed: the negative margins stretch it from the container to both edges of the window
      (body clips the scrollbar's width that 100vw counts) */
   .post-banner {
@@ -277,7 +283,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     /* not aspect-ratio + max-height: that pair shrinks the width too, leaving a gap on the right */
     height: min(100vw * 5.9 / 12, 75vh);
     overflow: hidden;
-    margin: 0.75rem calc(50% - 50vw) 1.5rem;
+    margin: 0 calc(50% - 50vw) 1.5rem;
     border-block: 1px solid var(--border);
   }
 
@@ -285,9 +291,33 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     position: absolute;
     inset: auto 0 0;
     /* the text lines up with the page column, not the window edge */
-    padding: 4rem max(1rem, 50vw - 31rem) 1.25rem;
+    padding: 6rem max(1rem, 50vw - 31rem) 1.35rem;
     /* the shade keeps the text readable on any photo, in either theme */
-    background: linear-gradient(transparent, var(--photo-shade));
+    background: linear-gradient(
+      transparent 0%,
+      color-mix(in srgb, var(--photo-shade) 62%, transparent) 42%,
+      var(--photo-shade) 100%
+    );
+    text-shadow: 0 1px 8px var(--photo-shade);
+  }
+
+  .post-banner .cmd {
+    margin-bottom: 0.5rem;
+    color: color-mix(in srgb, var(--on-photo) 82%, transparent);
+  }
+  .post-banner .cmd a.path {
+    color: var(--on-photo);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--on-photo) 50%, transparent);
+    text-underline-offset: 3px;
+  }
+  .post-banner .cmd a.path:hover {
+    text-decoration-color: var(--on-photo);
+  }
+
+  .post-banner .section-label {
+    margin-bottom: 0.65rem;
   }
 
   .post-banner .section-label,
@@ -303,10 +333,10 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
   @media (max-width: 640px) {
     .post-banner {
-      height: 75vw; /* 4:3, room for a title that wraps */
+      height: max(75vw, 17rem); /* 4:3, with room for the prompt and a title that wraps */
     }
     .post-banner .post-cover-text {
-      padding-top: 3rem;
+      padding-top: 4rem;
       padding-bottom: 1rem;
     }
   }
@@ -399,10 +429,9 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   .post-body {
     min-width: 0;
     font-size: 1rem;
-    line-height: 1.8;
-    color: var(--fg-muted);
-    text-align: justify;
-    hyphens: auto;
+    line-height: 1.85;
+    color: color-mix(in srgb, var(--fg) 88%, var(--body-bg));
+    text-align: left;
   }
 
   .post-body :global(h2),
@@ -436,7 +465,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   }
 
   .post-body :global(p) {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1.35rem;
   }
 
   .post-body :global(ul) {
@@ -476,24 +505,26 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
   .post-body :global(a) {
     color: var(--accent);
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
   }
   .post-body :global(a:hover) {
     background: var(--accent-soft);
+    border-radius: 2px;
   }
 
   .post-body :global(code) {
-    padding: 0.1em 0.35em;
+    padding: 0.12em 0.38em;
     font-family: var(--font-mono);
-    font-size: 0.85em;
+    font-size: 0.875em;
     color: var(--syn-type);
     background: var(--accent-soft);
     border-radius: 3px;
   }
 
   .post-body :global(pre) {
-    margin: 0 0 1.5rem;
-    padding: 1rem 0.9rem;
+    margin: 0 0 1.6rem;
+    padding: 1.1rem 1rem;
     overflow-x: auto;
     text-align: left;
     border: 1px solid var(--border);
@@ -502,7 +533,8 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
 
   .post-body :global(pre code) {
     padding: 0;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
     color: inherit;
     background: none;
   }
@@ -511,11 +543,11 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   }
 
   .post-body :global(blockquote) {
-    margin: 0 0 1.25rem;
-    padding: 0.1rem 0 0.1rem 1.25rem;
-    color: var(--fg-faint);
+    margin: 0 0 1.35rem;
+    padding: 0.15rem 0 0.15rem 1.25rem;
+    color: var(--fg-muted);
     font-style: italic;
-    border-left: 2px solid var(--accent);
+    border-left: 3px solid var(--accent);
   }
 
   .post-body :global(hr) {
@@ -553,8 +585,8 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     padding: 1rem;
     border: none;
     background: var(--body-bg);
-    color: var(--fg-faint);
-    font: 0.8rem var(--font-mono);
+    color: var(--fg-muted);
+    font: 0.85rem var(--font-mono);
   }
 
   .viewer::backdrop {
@@ -614,7 +646,7 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
     position: relative;
     margin: 0 0 2rem;
     padding: 0 0 0 3.25ch; /* hanging indent so wrapped lines align after the branch */
-    font: normal 0.8rem/1.6 var(--font-mono);
+    font: normal 0.85rem/1.65 var(--font-mono);
     color: var(--fg-muted);
     border: none;
   }
@@ -649,9 +681,9 @@ const formatted = pubDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', 
   }
 
   .back-to-top {
-    padding: 0.1rem 0.5rem;
-    font: 0.75rem var(--font-mono);
-    color: var(--fg-faint);
+    padding: 0.15rem 0.55rem;
+    font: 0.82rem var(--font-mono);
+    color: var(--fg-muted);
     background: none;
     border: none;
     border-radius: 3px;

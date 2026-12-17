@@ -3,20 +3,22 @@
 
 :root {
   /* accent: red (Edgar's favorite); syntax colors follow Xcode's default themes */
-  --accent: #e06c75;
-  --accent-soft: rgba(224, 108, 117, 0.1);
+  --accent: #c43b47;
+  --accent-soft: rgba(196, 59, 71, 0.13);
   --fg: #1d1d1f;
-  --fg-muted: rgba(29, 29, 31, 0.68);
-  --fg-faint: rgba(29, 29, 31, 0.5);
-  --border: rgba(29, 29, 31, 0.12);
+  --fg-muted: rgba(29, 29, 31, 0.74);
+  --fg-faint: rgba(29, 29, 31, 0.62);
+  --border: rgba(29, 29, 31, 0.16);
   --syn-kw: #9b2393;
   --syn-str: #c41a16;
   --syn-type: #0b4f79;
   --syn-num: #1c00cf;
   --syn-com: #5d6c79;
-  --warn: #b58900;
-  --warn-soft: rgba(181, 137, 0, 0.1);
-  --ok: #3ecf6e; /* the terminal's green, same in both themes */
+  --warn: #9a6700;
+  --warn-soft: rgba(154, 103, 0, 0.11);
+  --ok: #1a7f37;
+  --sky-opacity: 0.32;
+  --sky-accent-opacity: 0.48;
   /* text over photos (the post banner), same in both themes */
   --on-photo: #fff;
   --photo-shade: rgba(0, 0, 0, 0.7);
@@ -28,11 +30,11 @@
 
 html.dark {
   --accent: #ff9e9e;
-  --accent-soft: rgba(255, 158, 158, 0.1);
+  --accent-soft: rgba(255, 158, 158, 0.12);
   --fg: #e8e8ea;
-  --fg-muted: rgba(232, 232, 234, 0.68);
-  --fg-faint: rgba(232, 232, 234, 0.46);
-  --border: rgba(232, 232, 234, 0.09);
+  --fg-muted: rgba(232, 232, 234, 0.76);
+  --fg-faint: rgba(232, 232, 234, 0.56);
+  --border: rgba(232, 232, 234, 0.16);
   --syn-kw: #ff7ab2;
   --syn-str: #fc6a5d;
   --syn-type: #6bdfff;
@@ -40,6 +42,9 @@ html.dark {
   --syn-com: #7f8c98;
   --warn: #e5c07b;
   --warn-soft: rgba(229, 192, 123, 0.1);
+  --ok: #3ecf6e;
+  --sky-opacity: 0.55;
+  --sky-accent-opacity: 0.8;
   --body-bg: #141417;
   --gray: 200, 210, 240;
   --gray-dark: 229, 233, 240;
@@ -95,14 +100,15 @@ li::marker {
 
 /* ── Scroll reveal (script adds .pre, then removes it on intersect) ─── */
 @media (prefers-reduced-motion: no-preference) {
-  /* paints top to bottom in hard bands, like a page coming down a slow modem; the 10px margin keeps rings and shadows unclipped */
+  /* paints top to bottom in hard bands, like a page coming down a slow modem;
+     -10px top/bottom keeps rings and shadows unclipped, -100vw left/right lets full-bleed children (like post banners) escape */
   .reveal {
-    clip-path: inset(-10px);
+    clip-path: inset(-10px -100vw);
     transition: clip-path 0.6s steps(8, end);
     transition-delay: var(--d, 0ms);
   }
   .reveal.pre {
-    clip-path: inset(-10px -10px 100% -10px);
+    clip-path: inset(-10px -100vw 100% -100vw);
   }
 }
 
@@ -242,7 +248,7 @@ html.lang-swap::view-transition-new(root) {
 .lg-keys {
   grid-column: 1 / -1;
   margin-top: 0.6rem !important;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   color: var(--fg-faint);
 }
 .lg-keys span {
@@ -251,7 +257,7 @@ html.lang-swap::view-transition-new(root) {
 
 .cmd {
   margin: 0 0 1rem;
-  font: 0.8rem/1.4 var(--font-mono);
+  font: 0.84rem/1.4 var(--font-mono);
   color: var(--fg-faint);
 }
 
@@ -286,7 +292,7 @@ html.lang-swap::view-transition-new(root) {
   display: grid;
   grid-template-columns: repeat(6, auto) 1fr;
   column-gap: 1.5ch;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   line-height: 1.6;
 }
 

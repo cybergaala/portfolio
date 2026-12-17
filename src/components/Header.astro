@@ -26,9 +26,6 @@
         </span>
       </button>
     </div>
-    <div class="rule" aria-hidden="true">
-      {'─'.repeat(400)}
-    </div>
   </nav>
 </header>
 
@@ -42,25 +39,12 @@
     font-family: var(--font-mono);
   }
 
-  /* scrolled: a solid bar ruled off with box-drawing characters, like a tmux status line; it switches on, no fade */
+  /* scrolled: frosted bar matching the bottom status line, with a clean 1px divider */
   nav.nav-scrolled {
-    background-color: var(--body-bg);
-  }
-  .rule {
-    display: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    font-size: 0.8rem;
-    line-height: 1;
-    color: var(--fg-faint);
-    transform: translateY(50%); /* ─ sits mid-glyph, so this puts the line on the bar's edge */
-  }
-  nav.nav-scrolled .rule {
-    display: block;
+    background-color: color-mix(in srgb, var(--body-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
   }
 
   .bar {
@@ -159,8 +143,8 @@
     height: 32px;
     margin-left: 1.25rem;
     padding: 0;
-    font: 0.8rem var(--font-mono);
-    color: var(--fg-faint);
+    font: 0.85rem var(--font-mono);
+    color: var(--fg-muted);
     background: none;
     border: none;
     cursor: pointer;

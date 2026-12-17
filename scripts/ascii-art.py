@@ -33,8 +33,10 @@ from PIL import Image, ImageEnhance, ImageFilter
 RAMP = "=+*#%@"
 CELL = 0.6  # mono glyph width / line height, so the art keeps the image's aspect
 # white page: darker pixels get denser glyphs; only near-white goes blank
-LIGHT_RAMP = "@@%%##**++=- "
-INK_MAX_L = 0.48  # cap on HLS lightness so every glyph keeps contrast against white
+LIGHT_RAMP = "@@%%##**++= "
+DARK_MIN_L = 0.15  # floor on HLS lightness so dark shadows stay readable on #141417
+INK_MIN_L = 0.06  # ink range on white: smooth curve keeps tonal separation instead of clipping flat
+INK_MAX_L = 0.56
 # ANSI on white: solid blocks need far less darkening than thin glyphs
 ANSI_LIGHT_MAX_L = 0.74
 PAPER_L = 0.9  # pixels this light are left transparent so the page shows through
@@ -42,7 +44,15 @@ PAPER_L = 0.9  # pixels this light are left transparent so the page shows throug
 
 def ink(r, g, b):
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-    r, g, b = colorsys.hls_to_rgb(h, min(l, INK_MAX_L), min(1, s * 1.25))
+    l = INK_MIN_L + (l**0.85) * (INK_MAX_L - INK_MIN_L)
+    r, g, b = colorsys.hls_to_rgb(h, l, min(1, s * 1.3))
+    return r * 255, g * 255, b * 255
+
+
+def dark_ink(r, g, b):
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    l = DARK_MIN_L + l * (1 - DARK_MIN_L)
+    r, g, b = colorsys.hls_to_rgb(h, l, min(1, s * 1.1))
     return r * 255, g * 255, b * 255
 
 
@@ -157,8 +167,7 @@ def main():
         for x in range(cols):
             r, g, b = im.getpixel((x, y))
             char = ramp[min(len(ramp) - 1, gray.getpixel((x, y)) * len(ramp) // 256)]
-            if light:
-                r, g, b = ink(r, g, b)
+            r, g, b = ink(r, g, b) if light else dark_ink(r, g, b)
             color = hex4(r, g, b)
             if runs and runs[-1][0] == color:
                 runs[-1][1] += char
