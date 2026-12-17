@@ -20,26 +20,16 @@ La cámara llegó en abril del 2025. Mi gato revisó la caja antes de que yo pud
 
 Elegí la plateada porque parece una cámara de rollo antigua. Sinceramente, eso pesó mucho en la decisión.
 
-![La X-M5 plateada](../../../assets/blog/fujifilm-xm5/02.webp)
-
 ## Aprendiendo sobre la marcha
 
 Tiene muchos diales y botones, y todavía no sé qué hacen la mayoría. Mi favorito es el de la izquierda: cambia los colores de la foto para que parezca de rollo. Lo giro hasta que me gusta lo que veo.
-
-![Parte de arriba de la cámara con sus diales](../../../assets/blog/fujifilm-xm5/03.webp)
 
 El otro dial tiene un modo Auto y, para ser honesto, ahí se queda casi siempre.
 
 La pantalla se abre hacia el lado, lo que ayuda mucho cuando estoy en el suelo sacándole fotos a mi hija.
 
-![Parte trasera de la cámara con la pantalla abatible](../../../assets/blog/fujifilm-xm5/04.webp)
+## La mejor parte
 
-## Lo mejor
-
-Es pequeña y liviana, así que de verdad la llevo conmigo. Vive en mi escritorio, lista para salir.
-
-![La X-M5 en mi escritorio](../../../assets/blog/fujifilm-xm5/05.webp)
-
-Y esta es la razón por la que la compré.
+Es pequeña y liviana, así que de verdad la llevo conmigo. Vive en mi escritorio, lista para salir. Y esta es la razón por la que la compré.
 
 ![Mi hija sonriendo, en la pantalla de la cámara](../../../assets/blog/fujifilm-xm5/06.webp)

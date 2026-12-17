@@ -239,8 +239,13 @@ const help: [string, [string, string][]][] = [
   import type { GoToItem } from '../utils/goto';
   import eggs from '../data/easter-eggs.json';
   import { scramble } from '../utils/scramble';
+  import { isZooming, zoomClose, zoomOpen } from '../utils/zoom';
 
   const dialog = () => document.getElementById('goto') as HTMLDialogElement | null;
+  const helpDialog = () => document.getElementById('help') as HTMLDialogElement | null;
+  const openHelp = (h: HTMLDialogElement | null) => h && zoomOpen(h, document.getElementById('help-open'));
+  const closeHelp = (h: HTMLDialogElement | null) => h && zoomClose(h, document.getElementById('help-open'));
+  const closeGoto = (d: HTMLDialogElement | null) => d && zoomClose(d, document.getElementById('goto-open'));
   const links = (d: HTMLDialogElement) => [...d.querySelectorAll<HTMLAnchorElement>('.goto-list a')];
   let sel = 0;
   let items: GoToItem[] = [];
@@ -305,24 +310,29 @@ const help: [string, [string, string][]][] = [
   }
 
   function open(d: HTMLDialogElement) {
-    (document.getElementById('help') as HTMLDialogElement).close(); // the switcher replaces the help, never stacks on it
+    if (isZooming()) return;
+    helpDialog()?.close(); // the switcher replaces the help, never stacks on it
     const url = d.dataset.index!;
     items = index.get(url) ?? JSON.parse(d.querySelector('.goto-seed')!.textContent!);
     d.querySelector('input')!.value = '';
     chain = ''; // an unanswered question doesn't outlive the menu
     (d.querySelector('.goto-egg') as HTMLElement).hidden = true;
     filter(d);
-    d.showModal();
+    const sync = () => {
+      const all = index.get(url);
+      if (!all || items === all) return;
+      items = all;
+      const keep = sel;
+      filter(d);
+      select(d, keep); // the index landing mid-browse keeps the cursor where it was
+    };
+    zoomOpen(d, document.getElementById('goto-open'), sync);
     if (index.has(url)) return;
     fetch(url)
       .then((r) => r.json())
       .then((all: GoToItem[]) => {
         index.set(url, all);
-        if (dialog() !== d || !d.open) return;
-        items = all;
-        const keep = sel;
-        filter(d);
-        select(d, keep); // the index landing mid-browse keeps the cursor where it was
+        if (dialog() === d && d.open) sync();
       })
       .catch(() => {}); // offline: the seed's rows still work
   }
@@ -333,8 +343,8 @@ const help: [string, [string, string][]][] = [
     if (!d) return;
     // ? opens the help, unless it's being typed somewhere
     if (e.key === '?' && !(e.target as Element).closest('input, textarea, [contenteditable]')) {
-      const help = document.getElementById('help') as HTMLDialogElement;
-      if (!help.open && !d.open) help.showModal();
+      const help = helpDialog();
+      if (help && !help.open && !d.open) openHelp(help);
       lastShift = 0; // its Shift isn't half of a double tap
       return;
     }
@@ -450,22 +460,43 @@ const help: [string, [string, string][]][] = [
   });
 
   document.addEventListener('click', (e) => {
-    const help = document.getElementById('help') as HTMLDialogElement | null;
-    if ((e.target as Element).closest('#help-open')) help?.showModal();
+    const help = helpDialog();
+    if ((e.target as Element).closest('#help-open')) openHelp(help);
     if ((e.target as Element).closest('#goto-open')) open(dialog()!);
-    else if (help?.open && e.target === help) help.close();
+    else if (help?.open && e.target === help) closeHelp(help);
     const d = dialog();
     if (!d?.open) return;
     // the backdrop is the dialog itself; the panel fills its inside
-    if (e.target === d) d.close();
-    // a picked row blinks first (Layout.astro), then the menu closes; a new page replaces it anyway
-    else if ((e.target as Element).closest('.goto-list a')) setTimeout(() => d.close(), 320);
+    if (e.target === d) closeGoto(d);
+    // a picked row blinks first (Layout.astro), then the menu closes; skip the close zoom when navigating away
+    else if ((e.target as Element).closest('.goto-list a')) {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('.goto-list a')!;
+      const samePage = new URL(a.href, location.href).pathname === location.pathname;
+      setTimeout(() => (samePage ? closeGoto(d) : d.close()), 320);
+    }
   });
+
+  // cancel doesn't bubble, so capture on document to catch Escape on #goto and #help across page swaps
+  document.addEventListener(
+    'cancel',
+    (e) => {
+      const d = dialog();
+      const help = helpDialog();
+      if (e.target === d) {
+        e.preventDefault();
+        closeGoto(d);
+      } else if (e.target === help) {
+        e.preventDefault();
+        closeHelp(help);
+      }
+    },
+    true,
+  );
 
   // the header's accelerators: its underlined letters. The theme's is the first letter of what it shows,
   // [dark] in light mode and [light] in dark
   document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || isZooming() || document.querySelector('dialog[open]')) return;
     if ((e.target as Element).closest('input, textarea, [contenteditable]')) return;
     const dark = document.documentElement.classList.contains('dark');
     const target = {
