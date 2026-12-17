@@ -49,3 +49,49 @@ CI (`.github/workflows/ci.yml`) runs the format check, the type check and the bu
 ## Writing a post
 
 Add `src/content/blog/en/<slug>.md` (`.mdx` only when the post needs components or imports). Prefix the file name with `_` to keep it as an unpublished draft. For a Spanish version, add `src/content/blog/es/<slug>.md` with the same slug: the two posts link to each other and get `hreflang` tags automatically. Reference images with paths relative to the post (`../../../assets/blog/...`) so Astro optimizes them.
+
+## Releases
+
+The site uses Gitflow: work lands on `develop`, and production deploys from `master`. Versions follow SemVer (`x.y.z`), bumping the patch version by default.
+
+1. Run the CI checks on `develop` and commit any pending work:
+
+   ```bash
+   npm run format && npm run check && npm run build
+   ```
+
+2. Create a release branch from `develop`:
+
+   ```bash
+   git checkout -b release/x.y.z develop
+   ```
+
+3. Bump the version and commit it:
+
+   ```bash
+   npm version x.y.z --no-git-tag-version
+   git add package.json package-lock.json
+   git commit -m "chore(release): bump version to x.y.z"
+   ```
+
+4. Merge into `master` and create an annotated tag:
+
+   ```bash
+   git checkout master
+   git merge --no-ff release/x.y.z -m "chore(release): merge release/x.y.z into master"
+   git tag -a vx.y.z -m vx.y.z
+   ```
+
+5. Merge back into `develop` and delete the release branch:
+
+   ```bash
+   git checkout develop
+   git merge --no-ff release/x.y.z -m "chore(release): merge release/x.y.z into develop"
+   git branch -d release/x.y.z
+   ```
+
+6. Push both branches and the tag:
+
+   ```bash
+   git push origin master develop vx.y.z
+   ```
