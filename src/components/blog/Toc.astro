@@ -30,8 +30,8 @@ const sections = Astro.props.headings.filter((h) => h.depth === 2);
   }
   .toc-label {
     margin: 0 0 0.75rem;
-    font-size: 0.75rem;
-    color: var(--fg-faint);
+    font-size: 0.82rem;
+    color: var(--fg-muted);
   }
   .toc-label::before {
     content: '$ ';
@@ -44,14 +44,17 @@ const sections = Astro.props.headings.filter((h) => h.depth === 2);
 
   #toc a {
     display: block;
-    padding: 0.3rem 0 0.3rem 1rem;
+    padding: 0.35rem 0.5rem 0.35rem 1rem;
     margin-left: -1px;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: var(--fg-faint);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
     text-decoration: none;
-    border-left: 1px solid transparent;
-    transition: color 0.15s;
+    border-left: 2px solid transparent;
+    border-radius: 0 3px 3px 0;
+    transition:
+      color 0.15s,
+      background 0.15s;
   }
 
   #toc a:hover {
@@ -59,6 +62,7 @@ const sections = Astro.props.headings.filter((h) => h.depth === 2);
   }
   #toc a.active {
     color: var(--fg);
+    background: var(--accent-soft);
     border-left-color: var(--accent);
   }
 
